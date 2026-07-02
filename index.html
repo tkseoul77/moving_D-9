@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>26평 최적화 이사 프로젝트 · 설계 도서 v3.0</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#E7ECEB; --card:#F4F7F6; --card-2:#EDF1F0;
+    --ink:#16303A; --ink-soft:#4B6069; --ink-faint:#7C8D93;
+    --line:#C0CDCC; --line-soft:#D5DEDD;
+    --teal:#2E8B8B; --teal-deep:#1E6A6A;
+    --amber:#BE7726; --amber-soft:#F0E2CE;
+    --green:#3C7A57; --green-soft:#D9E9DF;
+    --sans:'Pretendard',-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;
+    --mono:'IBM Plex Mono',ui-monospace,'SFMono-Regular',monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:var(--sans); color:var(--ink); line-height:1.6;
+    background-color:var(--paper);
+    background-image:
+      linear-gradient(var(--line-soft) 1px,transparent 1px),
+      linear-gradient(90deg,var(--line-soft) 1px,transparent 1px);
+    background-size:26px 26px; background-position:-1px -1px;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:940px;margin:0 auto;padding:0 20px 80px}
+  .mono{font-family:var(--mono);font-feature-settings:"tnum"}
+  .eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.28em;text-transform:uppercase;color:var(--teal-deep);font-weight:500}
+
+  header{padding:52px 0 30px}
+  .tb-eyebrow{display:flex;align-items:center;gap:12px;margin-bottom:20px}
+  .tb-eyebrow::after{content:"";flex:1;height:1px;background:var(--line)}
+  h1{font-size:clamp(30px,6.4vw,56px);line-height:1.04;font-weight:800;letter-spacing:-.02em}
+  h1 .light{font-weight:300;color:var(--ink-soft);display:block;font-size:.5em;letter-spacing:-.01em;margin-bottom:10px}
+  .thesis{font-family:var(--mono);font-size:clamp(15px,3.2vw,20px);color:var(--teal-deep);font-weight:500;margin-top:22px;letter-spacing:.02em}
+  .thesis b{color:var(--ink)}
+  .titleblock{margin-top:34px;border:1.5px solid var(--ink);background:var(--card);display:grid;grid-template-columns:repeat(4,1fr)}
+  .tb-cell{padding:14px 16px;border-right:1px solid var(--line)}
+  .tb-cell:last-child{border-right:none}
+  .tb-cell .k{font-family:var(--mono);font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-faint);margin-bottom:6px}
+  .tb-cell .v{font-size:17px;font-weight:700;letter-spacing:-.01em}
+  .tb-cell .v .u{font-size:12px;color:var(--ink-soft);font-weight:500}
+  .tb-cell.dday .v{color:var(--amber);font-family:var(--mono);font-weight:600}
+  .tb-cell.rate .v{color:var(--teal-deep);font-family:var(--mono);font-weight:600}
+  .overall{margin-top:20px;display:flex;align-items:center;gap:16px}
+  .bar{flex:1;height:10px;background:var(--card-2);border:1px solid var(--line);position:relative;overflow:hidden}
+  .bar > span{position:absolute;inset:0;width:0;background:linear-gradient(90deg,var(--teal),var(--teal-deep));transition:width .5s cubic-bezier(.4,0,.2,1)}
+  .overall .pct{font-family:var(--mono);font-weight:600;font-size:15px;color:var(--teal-deep);min-width:52px;text-align:right}
+  .overall .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-faint)}
+  .rev{font-family:var(--mono);font-size:11px;color:var(--ink-faint);margin-top:14px;letter-spacing:.04em}
+  .rev b{color:var(--amber)}
+
+  .dim{display:flex;align-items:center;gap:14px;margin:54px 0 26px}
+  .dim .tick{width:1px;height:16px;background:var(--ink)}
+  .dim .rule{flex:1;height:1px;background:var(--ink)}
+  .dim .num{font-family:var(--mono);font-size:12px;color:var(--teal-deep);font-weight:600}
+  .dim .name{font-weight:800;font-size:19px;letter-spacing:-.01em;white-space:nowrap}
+  .dim .meta{font-family:var(--mono);font-size:11px;color:var(--ink-faint);white-space:nowrap}
+
+  .card{background:var(--card);border:1px solid var(--line);border-radius:2px;padding:22px 22px 8px;margin-bottom:18px}
+  .card-head{display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap;padding-bottom:6px}
+  .card-head .ct{font-weight:800;font-size:18px;letter-spacing:-.01em}
+  .card-head .cd{font-size:13.5px;color:var(--ink-soft);width:100%;margin-top:2px}
+  .badge{font-family:var(--mono);font-size:10.5px;font-weight:600;letter-spacing:.08em;padding:4px 9px;border-radius:2px;white-space:nowrap;text-transform:uppercase}
+  .badge.done{background:var(--green-soft);color:var(--green);border:1px solid var(--green)}
+  .badge.wip{background:var(--amber-soft);color:var(--amber);border:1px solid var(--amber)}
+  .badge.todo{background:var(--card-2);color:var(--ink-faint);border:1px solid var(--line)}
+  .sec-prog{font-family:var(--mono);font-size:11px;color:var(--ink-faint);margin-left:auto;padding-top:3px}
+
+  ul.tasks{list-style:none;margin-top:8px}
+  ul.tasks li{border-top:1px dashed var(--line-soft)}
+  ul.tasks li:first-child{border-top:none}
+  label.task{display:flex;align-items:flex-start;gap:12px;padding:11px 2px;cursor:pointer;user-select:none}
+  label.task input{position:absolute;opacity:0;width:0;height:0}
+  .box{flex:none;width:19px;height:19px;border:1.5px solid var(--ink-soft);border-radius:2px;margin-top:2px;position:relative;transition:.18s;background:var(--paper)}
+  label.task:hover .box{border-color:var(--teal)}
+  label.task input:focus-visible + .box{outline:2px solid var(--teal);outline-offset:2px}
+  label.task input:checked + .box{background:var(--teal);border-color:var(--teal)}
+  .box::after{content:"";position:absolute;left:5.5px;top:1.5px;width:5px;height:10px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg) scale(0);transition:transform .18s}
+  label.task input:checked + .box::after{transform:rotate(45deg) scale(1)}
+  .tx{font-size:15px;transition:.18s}
+  .tx small{display:block;font-size:12.5px;color:var(--ink-faint);margin-top:1px;line-height:1.45}
+  label.task input:checked ~ .tx{color:var(--ink-faint);text-decoration:line-through;text-decoration-color:var(--line)}
+  label.task input:checked ~ .tx small{text-decoration:none}
+  .pin{font-family:var(--mono);font-size:10px;color:var(--amber);border:1px solid var(--amber);border-radius:2px;padding:1px 5px;margin-left:6px;vertical-align:2px;letter-spacing:.06em;text-decoration:none!important;display:inline-block}
+  .pin.day{color:var(--teal-deep);border-color:var(--teal-deep)}
+
+  /* final sprint hero card */
+  .sprint{background:var(--card);border:1px solid var(--amber);border-left:4px solid var(--amber);border-radius:2px;padding:24px 24px 10px;margin-bottom:18px;position:relative}
+  .sprint .sh{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+  .sprint .sh .st{font-weight:800;font-size:20px}
+  .sprint .sh .ss{font-family:var(--mono);font-size:11px;color:var(--amber);letter-spacing:.14em;text-transform:uppercase}
+  .sprint .sh .sc{margin-left:auto;font-family:var(--mono);font-size:12px;color:var(--ink-faint)}
+  .sprint p.intro{font-size:13.5px;color:var(--ink-soft);margin-top:4px}
+
+  .timeline{border-left:2px solid var(--ink);margin:6px 0 6px 8px}
+  .tl{position:relative;padding:0 0 20px 26px}
+  .tl:last-child{padding-bottom:2px}
+  .tl::before{content:"";position:absolute;left:-7px;top:4px;width:12px;height:12px;border:2px solid var(--ink);background:var(--paper);border-radius:50%}
+  .tl.now::before{background:var(--amber);border-color:var(--amber)}
+  .tl.done::before{background:var(--green);border-color:var(--green)}
+  .tl.move::before{background:var(--teal);border-color:var(--teal)}
+  .tl .d{font-family:var(--mono);font-size:12px;font-weight:600;color:var(--teal-deep);letter-spacing:.03em}
+  .tl.now .d{color:var(--amber)}
+  .tl .t{font-size:15px;font-weight:600;margin-top:1px}
+  .tl .s{font-size:13px;color:var(--ink-soft)}
+
+  .layout{background:var(--ink);color:#DCE7E6;border-radius:2px;padding:26px 24px;margin-bottom:18px}
+  .layout .eyebrow{color:#7FC4C4}
+  .layout h3{font-size:19px;font-weight:800;margin:10px 0 16px;color:#fff;letter-spacing:-.01em}
+  .rooms{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.14)}
+  .room{background:var(--ink);padding:15px 16px}
+  .room .rn{font-family:var(--mono);font-size:11px;letter-spacing:.14em;color:#6FB6B6;text-transform:uppercase}
+  .room .rv{font-size:14px;margin-top:5px;color:#E7F0EF;line-height:1.5}
+  .room .rv b{color:#fff}
+
+  .assets{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:18px}
+  .asset{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--teal);border-radius:2px;padding:15px 16px}
+  .asset.moved{border-top-color:var(--amber)}
+  .asset .an{font-weight:700;font-size:15px}
+  .asset .ad{font-family:var(--mono);font-size:11.5px;color:var(--ink-soft);margin-top:4px;letter-spacing:.02em}
+  .asset .tag{font-family:var(--mono);font-size:9.5px;color:var(--teal-deep);letter-spacing:.12em;text-transform:uppercase}
+  .asset.moved .tag{color:var(--amber)}
+
+  .risk{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--amber);border-radius:2px;padding:8px 20px;margin-bottom:18px}
+  .risk .ri{display:flex;gap:14px;padding:13px 0;border-top:1px dashed var(--line-soft);align-items:baseline}
+  .risk .ri:first-child{border-top:none}
+  .risk .cause{font-weight:700;font-size:14.5px;min-width:150px}
+  .risk .arrow{font-family:var(--mono);color:var(--amber);font-weight:600}
+  .risk .eff{font-size:14px;color:var(--ink-soft)}
+
+  .rules{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:18px}
+  .rule{background:var(--card);border:1px solid var(--line);border-radius:2px;padding:18px 20px}
+  .rule .rh{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--teal-deep);margin-bottom:10px}
+  .rule ol{margin-left:18px;font-size:14.5px}
+  .rule ol li{margin:5px 0}
+  .rule p{font-size:14.5px;color:var(--ink-soft)}
+  .rule p b{color:var(--ink)}
+
+  footer{margin-top:56px;border-top:1.5px solid var(--ink);padding-top:26px}
+  footer .fq{font-size:clamp(18px,4vw,26px);font-weight:800;letter-spacing:-.01em;line-height:1.35}
+  footer .fq .hl{color:var(--teal-deep)}
+  footer .fmeta{font-family:var(--mono);font-size:11px;color:var(--ink-faint);margin-top:18px;letter-spacing:.06em}
+
+  @media(max-width:640px){
+    .wrap{padding:0 15px 60px}
+    .titleblock{grid-template-columns:1fr 1fr}
+    .tb-cell:nth-child(2){border-right:none}
+    .tb-cell:nth-child(1),.tb-cell:nth-child(2){border-bottom:1px solid var(--line)}
+    .rooms,.assets,.rules{grid-template-columns:1fr}
+    .dim .meta{display:none}
+    .risk .ri{flex-direction:column;gap:2px}
+    .risk .cause{min-width:0}
+    .sprint .sh .sc{margin-left:0;width:100%}
+  }
+  @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="tb-eyebrow"><span class="eyebrow">Project Dossier · 이사 프로젝트</span></div>
+    <h1><span class="light">단순 이동이 아니라, 인생 구조 재설계</span>26평 최적화<br>이사 프로젝트</h1>
+    <p class="thesis">전략 한 줄 → <b>줄이고 · 고치고 · 옮긴다</b> — 이제 ‘옮긴다’만 남았다</p>
+
+    <div class="titleblock">
+      <div class="tb-cell"><div class="k">대상</div><div class="v">개금 대동 <span class="u">26평</span></div></div>
+      <div class="tb-cell"><div class="k">이사 실행</div><div class="v">07.13 <span class="u">월</span></div></div>
+      <div class="tb-cell dday"><div class="k">D-Day</div><div class="v" id="dday">D-–</div></div>
+      <div class="tb-cell rate"><div class="k">전체 완공률</div><div class="v" id="rateNum">0%</div></div>
+    </div>
+
+    <div class="overall">
+      <span class="lbl">진행</span>
+      <div class="bar"><span id="overallBar"></span></div>
+      <span class="pct" id="overallPct">0%</span>
+    </div>
+    <p class="rev">REV. 3.0 · 기준일 <span id="today">–</span> · 이사 실행 <b>2026.07.13(월)</b> · 가족 방문 7.9~7.11(독일 아들·서울 딸) · 체크 시 완공률 자동 갱신</p>
+  </header>
+
+  <!-- FINAL SPRINT (현재 유일한 실행 대상) -->
+  <div class="dim"><span class="tick"></span><span class="num">00</span><span class="rule"></span><span class="name">남은 할 일</span><span class="rule"></span><span class="meta">FINAL SPRINT</span><span class="tick"></span></div>
+
+  <div class="sprint">
+    <div class="sh"><span class="ss">Now</span><span class="st">이사 전에 이것만 하면 끝</span><span class="sc" data-prog="스프린트"></span></div>
+    <p class="intro">공사·짐 정리·대형 반출은 이미 완료. 실제로 남은 건 아래 항목뿐이다.</p>
+    <ul class="tasks">
+      <li><label class="task"><input type="checkbox" data-sec="스프린트"><span class="box"></span><span class="tx">냉장고 안 음식물 비우기<span class="pin">이사 전</span></span></label></li>
+      <li><label class="task"><input type="checkbox" data-sec="스프린트"><span class="box"></span><span class="tx">잡동사니 일부 폐기<small>남은 소량만 — 대부분 처리 완료</small></span></label></li>
+      <li><label class="task"><input type="checkbox" data-sec="스프린트"><span class="box"></span><span class="tx">퀸 사이즈 침대 주문<span class="pin">배송일 역산</span><small>1,500×2,000 · 이사일 전후 입고되게 지금 주문</small></span></label></li>
+      <li><label class="task"><input type="checkbox" data-sec="스프린트"><span class="box"></span><span class="tx">입주 청소 의뢰<span class="pin">이사 직전</span></span></label></li>
+      <li><label class="task"><input type="checkbox" data-sec="스프린트"><span class="box"></span><span class="tx">대동아파트 엘리베이터 사용 요청<small>관리사무소에 7/13 이사 통보 + 예약</small></span></label></li>
+      <li><label class="task"><input type="checkbox" data-sec="스프린트"><span class="box"></span><span class="tx">가스 이전 신고 (미리)<small>전출 해지 + 전입 설치 예약</small></span></label></li>
+      <li><label class="task"><input type="checkbox" data-sec="스프린트"><span class="box"></span><span class="tx">슈퍼킹 침대·소파 프레임 폐기<span class="pin day">이사 당일</span><small>이사업체가 당일 폐기물로 처리</small></span></label></li>
+    </ul>
+  </div>
+
+  <!-- 일정 -->
+  <div class="dim"><span class="tick"></span><span class="num">01</span><span class="rule"></span><span class="name">이사 일정</span><span class="rule"></span><span class="meta">→ 07.13 MON</span><span class="tick"></span></div>
+  <div class="card">
+    <div class="card-head"><span class="ct">이사업체 예약 완료</span><span class="badge done">예약 확정</span>
+      <div class="cd">이탈리아 테이블·대형 책장 3개·수석을 옮겨준 업체가 <b>집 이사(7/13)도 담당</b>. 손발 맞은 곳이라 안심.</div>
+    </div>
+    <div class="timeline">
+      <div class="tl now"><div class="d">NOW</div><div class="t">파이널 스프린트 (위 7개 항목)</div><div class="s">냉장고·잡동사니·침대주문·청소·엘베·가스</div></div>
+      <div class="tl"><div class="d">7.9 ~ 7.11</div><div class="t">가족 부산 방문</div><div class="s">독일 거주 아들 · 서울 거주 딸</div></div>
+      <div class="tl move"><div class="d">7.13 (월)</div><div class="t">이사 실행</div><div class="s">업체 진행 · 슈퍼킹·소파 당일 폐기</div></div>
+    </div>
+  </div>
+
+  <!-- 공간 설계 -->
+  <div class="dim"><span class="tick"></span><span class="num">02</span><span class="rule"></span><span class="name">공간 설계 — 확정</span><span class="rule"></span><span class="meta">LAYOUT LOCKED</span><span class="tick"></span></div>
+  <div class="layout">
+    <span class="eyebrow">Layout Locked · 평면 확정</span>
+    <h3>보물1호를 사무실로 보내니, 안방 문 제거도 필요 없어졌다</h3>
+    <div class="rooms">
+      <div class="room"><div class="rn">거실</div><div class="rv">순수 휴식 공간. 소파 유지, <b>82″ TV</b> 좌우로 <b>BeoLab 5 + CDP</b>.</div></div>
+      <div class="room"><div class="rn">안방</div><div class="rv"><b>퀸 1,500×2,000</b>. 식탁을 PC 겸용 테이블로 바꿔 <b>안방문 정상 개폐</b> — 문 제거 불필요.</div></div>
+      <div class="room"><div class="rn">작업 공간</div><div class="rv">식탁 자리를 <b>PC 겸용 테이블</b>로 구성. 집에서의 작업 동선 확보.</div></div>
+      <div class="room"><div class="rn">새도약 법률사무소</div><div class="rv"><b>보물1호 이탈리아 테이블</b> · 대형 책장 3개 · 수석 → 상담실로 <b>이전 완료</b>.</div></div>
+    </div>
+  </div>
+
+  <!-- 완료된 트랙 -->
+  <div class="dim"><span class="tick"></span><span class="num">03</span><span class="rule"></span><span class="name">완료 트랙</span><span class="rule"></span><span class="meta">DONE</span><span class="tick"></span></div>
+
+  <div class="card">
+    <div class="card-head"><span class="ct">수리 · 공사</span><span class="badge done">전 공정 완료</span><span class="sec-prog" data-prog="공사"></span>
+      <div class="cd">대동아파트 모든 공정 마감. 이제 손댈 것 없음.</div>
+    </div>
+    <ul class="tasks">
+      <li><label class="task"><input type="checkbox" data-sec="공사" checked><span class="box"></span><span class="tx">KCC 샤시 · 타일 전면 · 비데 · 전기 증설</span></label></li>
+      <li><label class="task"><input type="checkbox" data-sec="공사" checked><span class="box"></span><span class="tx">도배 · 장판 완료</span></label></li>
+      <li><label class="task"><input type="checkbox" data-sec="공사" checked><span class="box"></span><span class="tx">도장 · 신발장 · 붙박이 수납 완료</span></label></li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><span class="ct">짐 축소</span><span class="badge done">사실상 완료</span><span class="sec-prog" data-prog="짐축소"></span>
+      <div class="cd">대형·서류·책 정리 끝. 목표(40~50% 제거)를 넘어 책은 80% 처분.</div>
+    </div>
+    <ul class="tasks">
+      <li><label class="task"><input type="checkbox" data-sec="짐축소" checked><span class="box"></span><span class="tx">이탈리아 테이블·대형 책장 3개·수석·미술품 → 새도약 이전</span></label></li>
+      <li><label class="task"><input type="checkbox" data-sec="짐축소" checked><span class="box"></span><span class="tx">책장 속 책·파일·자료 정리<small>80% 폐기, 나머지 재배치 완료</small></span></label></li>
+      <li><label class="task"><input type="checkbox" data-sec="짐축소" checked><span class="box"></span><span class="tx">슈퍼킹·소파 처분 방식 확정 (이사 당일 폐기)</span></label></li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><span class="ct">사전 인프라</span><span class="badge done">완료</span><span class="sec-prog" data-prog="인프라"></span>
+      <div class="cd">이사 당일 곤란해질 것들 중 큰 건 미리 처리.</div>
+    </div>
+    <ul class="tasks">
+      <li><label class="task"><input type="checkbox" data-sec="인프라" checked><span class="box"></span><span class="tx">에어컨 이전 설치 완료<small>지난주 시공 · 700,000원 지출</small></span></label></li>
+      <li><label class="task"><input type="checkbox" data-sec="인프라" checked><span class="box"></span><span class="tx">이사업체 7/13 예약 확정</span></label></li>
+      <li><label class="task"><input type="checkbox" data-sec="인프라" checked><span class="box"></span><span class="tx">교체 방향 결정 — 침대 퀸으로 확정</span></label></li>
+    </ul>
+  </div>
+
+  <!-- 자산 -->
+  <div class="dim"><span class="tick"></span><span class="num">04</span><span class="rule"></span><span class="name">핵심 자산</span><span class="rule"></span><span class="meta">KEEP / MOVED</span><span class="tick"></span></div>
+  <div class="assets">
+    <div class="asset"><span class="tag">Audio · 유지</span><div class="an">BeoLab 5</div><div class="ad">새 집 거실 · 82″ 좌우</div></div>
+    <div class="asset"><span class="tag">Display · 유지</span><div class="an">82″ TV</div><div class="ad">새 집 거실 중심</div></div>
+    <div class="asset moved"><span class="tag">보물1호 · 이전</span><div class="an">이탈리아 수제 테이블</div><div class="ad">→ 새도약 상담실 (2,200×1,000)</div></div>
+  </div>
+
+  <!-- 리스크 -->
+  <div class="dim"><span class="tick"></span><span class="num">05</span><span class="rule"></span><span class="name">리스크 관리</span><span class="rule"></span><span class="meta">3 RISKS</span><span class="tick"></span></div>
+  <div class="risk">
+    <div class="ri"><span class="cause">엘베·가스 예약 누락</span><span class="arrow">→</span><span class="eff">이사 당일 반입 지연 · 입주 첫날 취사 불가</span></div>
+    <div class="ri"><span class="cause">퀸 침대 배송 지연</span><span class="arrow">→</span><span class="eff">입주 후 수면 공백 — 배송일 역산해 지금 주문</span></div>
+    <div class="ri"><span class="cause">냉장고·잡동사니 방치</span><span class="arrow">→</span><span class="eff">당일 작업 늘어남 — 가족 방문 전 정리 권장</span></div>
+  </div>
+
+  <!-- 운영 -->
+  <div class="dim"><span class="tick"></span><span class="num">06</span><span class="rule"></span><span class="name">운영 방식</span><span class="rule"></span><span class="meta">RULES</span><span class="tick"></span></div>
+  <div class="rules">
+    <div class="rule"><div class="rh">운영 규칙</div><p><b>하루 1개</b>씩 스프린트 항목을 지운다. 예약류(엘베·가스·청소·침대)는 <b>전화 한 통이면 끝</b>이니 몰아서 하루에.</p></div>
+    <div class="rule"><div class="rh">남은 우선순위</div><ol><li>침대 주문 (배송 리드타임)</li><li>엘베·가스·청소 예약</li><li>냉장고·잡동사니 정리</li></ol></div>
+  </div>
+
+  <!-- KPI -->
+  <div class="dim"><span class="tick"></span><span class="num">07</span><span class="rule"></span><span class="name">성공 기준</span><span class="rule"></span><span class="meta">KPI</span><span class="tick"></span></div>
+  <div class="card" style="border-left:3px solid var(--teal)">
+    <ul class="tasks">
+      <li><label class="task"><input type="checkbox" data-sec="KPI" checked><span class="box"></span><span class="tx">불필요 물건 40~50% 제거<small>달성 — 책 80% 포함</small></span></label></li>
+      <li><label class="task"><input type="checkbox" data-sec="KPI" checked><span class="box"></span><span class="tx">수리 하자 ZERO 마감<small>전 공정 완료</small></span></label></li>
+      <li><label class="task"><input type="checkbox" data-sec="KPI"><span class="box"></span><span class="tx">공간 체감 축소감 없이 살기<small>입주 후 배치로 최종 확인</small></span></label></li>
+      <li><label class="task"><input type="checkbox" data-sec="KPI"><span class="box"></span><span class="tx">이사 당일 혼란 최소화<small>스프린트 항목 완료 시 달성</small></span></label></li>
+    </ul>
+  </div>
+
+  <footer>
+    <div class="fq">“이사 준비 잘하면 인생이 편해지고,<br><span class="hl">대충하면 몇 년을 고생한다.</span>”</div>
+    <div class="fmeta">26평 최적화 이사 프로젝트 · 설계 도서 v3.0 · 이사 실행 2026.07.13(월)</div>
+  </footer>
+
+</div>
+
+<script>
+(function(){
+  var move = new Date(2026,6,13);
+  var now = new Date();
+  var t0 = new Date(now.getFullYear(),now.getMonth(),now.getDate());
+  var diff = Math.round((move - t0)/86400000);
+  document.getElementById('dday').textContent = diff>0 ? ('D-'+diff) : (diff===0 ? 'D-DAY' : 'D+'+(-diff));
+  document.getElementById('today').textContent =
+    now.getFullYear()+'.'+String(now.getMonth()+1).padStart(2,'0')+'.'+String(now.getDate()).padStart(2,'0');
+
+  var boxes = Array.prototype.slice.call(document.querySelectorAll('input[type=checkbox]'));
+  function recalc(){
+    var done = boxes.filter(function(b){return b.checked;}).length;
+    var pct = boxes.length ? Math.round(done/boxes.length*100) : 0;
+    document.getElementById('overallBar').style.width = pct+'%';
+    document.getElementById('overallPct').textContent = pct+'%';
+    document.getElementById('rateNum').textContent = pct+'%';
+    document.querySelectorAll('[data-prog]').forEach(function(sp){
+      var key = sp.getAttribute('data-prog');
+      var group = boxes.filter(function(b){return b.getAttribute('data-sec')===key;});
+      var d = group.filter(function(b){return b.checked;}).length;
+      sp.textContent = d+' / '+group.length;
+    });
+  }
+  boxes.forEach(function(b){ b.addEventListener('change',recalc); });
+  recalc();
+})();
+</script>
+</body>
+</html>
